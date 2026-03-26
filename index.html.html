@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorimetria · IFBA Porto Seguro</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #0f2744;
+  --blue:   #1e5fa8;
+  --sky:    #3b9eff;
+  --orange: #f07c35;
+  --green:  #18a058;
+  --red:    #d63031;
+  --bg:     #f0f4fb;
+  --card:   #ffffff;
+  --text:   #1a2640;
+  --muted:  #6b7fa3;
+  --border: #dce4f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+header {
+  background: linear-gradient(135deg, var(--navy) 0%, #1a3d6e 60%, #22508a 100%);
+  padding: 0; position: relative; overflow: hidden;
+}
+header::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(59,158,255,.18) 0%, transparent 70%);
+}
+.header-inner { max-width: 860px; margin: auto; padding: 40px 24px 36px; position: relative; }
+.badge {
+  display: inline-block; background: rgba(240,124,53,.18);
+  border: 1px solid var(--orange); color: var(--orange);
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 16px;
+}
+header h1 { font-family: 'Sora', sans-serif; font-size: clamp(22px,4vw,34px); font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 10px; }
+header h1 span { color: var(--sky); }
+header p { font-size: 14px; color: rgba(255,255,255,.65); max-width: 540px; }
+
+.progress-bar-wrap { max-width: 860px; margin: 0 auto; padding: 16px 24px 0; }
+.progress-track { height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--sky), var(--orange)); border-radius: 10px; transition: width .4s ease; width: 0%; }
+.progress-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+main { max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
+
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15,39,68,.06); padding: 28px 32px; margin-bottom: 20px; transition: box-shadow .2s; }
+.card:hover { box-shadow: 0 4px 24px rgba(15,39,68,.1); }
+.card-step { display: flex; align-items: flex-start; gap: 16px; }
+.step-num { min-width: 40px; height: 40px; background: linear-gradient(135deg, var(--blue), var(--sky)); border-radius: 12px; color: #fff; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-body { flex: 1; }
+.step-body label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; line-height: 1.4; }
+.step-body .hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+
+.formula-box { background: linear-gradient(135deg, #edf3ff, #f5f8ff); border: 1.5px solid #b8d0f5; border-radius: 12px; padding: 16px 20px; margin: 20px 0 24px; }
+.formula-box .title { font-size: 11px; font-weight: 600; color: var(--blue); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.formula { font-family: 'Courier New', monospace; font-size: 15px; font-weight: 600; color: var(--navy); background: rgba(30,95,168,.06); border-radius: 8px; padding: 10px 16px; margin-bottom: 8px; overflow-x: auto; }
+.formula-vars { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+.calc-section { background: linear-gradient(135deg, #fff8f2, #fff); border: 1.5px solid #fad5b4; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+.calc-section h3 { font-size: 14px; font-weight: 600; color: var(--orange); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.grid-inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 12px; margin-bottom: 16px; }
+.input-group label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; display: block; margin-bottom: 4px; }
+.input-group input[type=number] { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 500; color: var(--navy); background: #fff; transition: border-color .2s; -moz-appearance: textfield; }
+.input-group input[type=number]::-webkit-inner-spin-button { display: none; }
+.input-group input[type=number]:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(59,158,255,.15); }
+.calc-result { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, var(--navy), #1a3d6e); border-radius: 12px; padding: 14px 20px; color: #fff; }
+.calc-result .r-label { font-size: 13px; color: rgba(255,255,255,.7); flex: 1; }
+.calc-result .r-value { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; color: var(--sky); min-width: 80px; text-align: right; }
+
+.data-table-wrap { overflow-x: auto; margin-bottom: 16px; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data-table th { background: var(--navy); color: #fff; padding: 10px 12px; text-align: center; font-weight: 600; font-size: 12px; }
+table.data-table td { padding: 9px 12px; text-align: center; border-bottom: 1px solid var(--border); }
+table.data-table tr:nth-child(even) td { background: #f7f9fd; }
+table.data-table tr:last-child td { background: #e6f4ef; font-weight: 700; color: var(--green); }
+table.data-table td input { width: 70px; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 6px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; text-align: center; -moz-appearance: textfield; }
+table.data-table td input::-webkit-inner-spin-button { display: none; }
+table.data-table td input:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 2px rgba(59,158,255,.15); }
+.ccal-cell { font-family: 'Sora', sans-serif; font-weight: 700; color: var(--blue); font-size: 14px; }
+
+textarea, input[type=text] { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: var(--text); background: #fff; resize: vertical; transition: border-color .2s; }
+textarea:focus, input[type=text]:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(59,158,255,.12); }
+textarea { min-height: 90px; }
+
+.section-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--navy); margin: 36px 0 16px; display: flex; align-items: center; gap: 10px; }
+.section-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, var(--border), transparent); }
+
+.submit-btn { display: block; width: 100%; padding: 16px 32px; background: linear-gradient(135deg, var(--blue) 0%, var(--sky) 100%); color: #fff; border: none; border-radius: 14px; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; letter-spacing: .5px; box-shadow: 0 4px 20px rgba(30,95,168,.35); transition: transform .15s, box-shadow .15s; margin-top: 28px; }
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(30,95,168,.4); }
+.submit-btn:active { transform: translateY(0); }
+.submit-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+#success-screen { display: none; text-align: center; padding: 60px 24px; }
+#success-screen .check { font-size: 72px; margin-bottom: 20px; }
+#success-screen h2 { font-family: 'Sora', sans-serif; font-size: 28px; color: var(--green); margin-bottom: 12px; }
+#success-screen p { font-size: 15px; color: var(--muted); max-width: 400px; margin: auto; }
+
+.summary-panel { background: linear-gradient(135deg, var(--navy), #1a3d6e); border-radius: 16px; padding: 24px 28px; color: #fff; margin-bottom: 24px; }
+.summary-panel h3 { font-size: 13px; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.summary-item .s-label { font-size: 11px; color: rgba(255,255,255,.5); margin-bottom: 4px; }
+.summary-item .s-val { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; color: var(--sky); }
+
+/* Sending spinner */
+.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media(max-width:600px){ .card { padding: 20px 18px; } .summary-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">⚗️ Física 3 · Experimentoteca · IFBA Porto Seguro</div>
+    <h1>Calorimetria<br><span>Capacidade Térmica do Calorímetro</span></h1>
+    <p>Preencha os dados do experimento, calcule os resultados e responda ao questionário proposto pelo professor.</p>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0% concluído</div>
+</div>
+
+<main id="main-form">
+
+  <!-- IDENTIFICAÇÃO -->
+  <div class="section-title">👤 Identificação</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">NOME COMPLETO</label>
+        <input type="text" id="nome" placeholder="Seu nome" oninput="updateProgress()">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">TURMA / SÉRIE</label>
+        <input type="text" id="turma" placeholder="Ex.: 2º A" oninput="updateProgress()">
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTÃO PRÉVIA -->
+  <div class="section-title">📌 Questão Prévia</div>
+  <div class="card card-step">
+    <div class="step-num">?</div>
+    <div class="step-body">
+      <label>Para que quantidades diferentes de água tenham a mesma variação de temperatura em um mesmo intervalo de tempo, qual a relação entre as quantidades de calor fornecidas?</label>
+      <p class="hint">Responda com suas palavras, antes de realizar o experimento.</p>
+      <textarea id="q_previa" placeholder="Escreva sua hipótese aqui..." oninput="updateProgress()"></textarea>
+    </div>
+  </div>
+
+  <!-- FÓRMULA -->
+  <div class="section-title">🔢 Fórmula Utilizada</div>
+  <div class="card">
+    <div class="formula-box">
+      <div class="title">Capacidade Térmica do Calorímetro</div>
+      <div class="formula">Ccal = [ m₁·(Tf − T₁ᵢ) − m₂·(T₂ᵢ − Tf) ] / (T₂ᵢ − Tf)</div>
+      <div class="formula-vars">
+        <strong>m₁</strong> = massa da água fria (g) &nbsp;·&nbsp;
+        <strong>m₂</strong> = massa da água quente (g) &nbsp;·&nbsp;
+        <strong>T₁ᵢ</strong> = temperatura inicial da água fria (°C)<br>
+        <strong>T₂ᵢ</strong> = temperatura inicial da água quente (°C) &nbsp;·&nbsp;
+        <strong>Tf</strong> = temperatura final de equilíbrio (°C) &nbsp;·&nbsp;
+        c<sub>água</sub> = 1 cal/(g·°C)
+      </div>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="section-title">📊 Tabela de Dados Experimentais</div>
+  <div class="card">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Insira as temperaturas medidas em cada ensaio. As massas já estão fixadas (m₁ = 50 g · m₂ = 100 g). A coluna Ccal é calculada automaticamente.</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ensaio</th><th>m₁ (g)</th><th>m₂ (g)</th>
+            <th>T₁ᵢ (°C)</th><th>T₂ᵢ (°C)</th><th>Tf (°C)</th>
+            <th>Ccal (cal/°C)</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" style="text-align:right;font-weight:700;padding-right:16px;color:var(--navy)">Média (C̄cal):</td>
+            <td class="ccal-cell" id="meanCcal">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="summary-panel" id="summaryPanel" style="display:none">
+      <h3>Resultados Calculados</h3>
+      <div class="summary-grid">
+        <div class="summary-item"><div class="s-label">Capacidade Térmica Média</div><div class="s-val" id="sumCcal">—</div></div>
+        <div class="summary-item"><div class="s-label">Equivalente em Água</div><div class="s-val" id="sumEqAgua">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTIONÁRIO -->
+  <div class="section-title">📝 Questionário</div>
+  <div class="card card-step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <label>Determine o valor médio da capacidade térmica do calorímetro.</label>
+      <p class="hint">Use os valores da tabela acima. Mostre o cálculo ou explique o raciocínio.</p>
+      <textarea id="q1" placeholder="Resposta e cálculo..." oninput="updateProgress()"></textarea>
+    </div>
+  </div>
+  <div class="card card-step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <label>Determine o equivalente em água do calorímetro.</label>
+      <p class="hint">Equivalente em água = Ccal / c<sub>água</sub> &nbsp; (c<sub>água</sub> = 1 cal/g·°C)</p>
+      <textarea id="q2" placeholder="Resposta e cálculo..." oninput="updateProgress()"></textarea>
+    </div>
+  </div>
+  <div class="card card-step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <label>Dê sugestões de como poderia diminuir a capacidade térmica do calorímetro.</label>
+      <p class="hint">Pense nos materiais e na construção do equipamento.</p>
+      <textarea id="q3" placeholder="Suas sugestões..." oninput="updateProgress()"></textarea>
+    </div>
+  </div>
+  <div class="card card-step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <label>E agora você consegue responder à questão prévia? Compare com sua hipótese inicial.</label>
+      <p class="hint">Reflita sobre o que mudou no seu entendimento após o experimento.</p>
+      <textarea id="q4" placeholder="Resposta final..." oninput="updateProgress()"></textarea>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">✅ Enviar Respostas</button>
+
+</main>
+
+<!-- SUCCESS -->
+<div id="success-screen">
+  <div class="check">🎉</div>
+  <h2>Respostas enviadas!</h2>
+  <p>Obrigado, <strong id="success-name"></strong>! Suas respostas foram registradas com sucesso.<br>O professor receberá uma cópia com seus dados e cálculos.</p>
+  <br>
+  <button class="submit-btn" style="max-width:260px;margin:20px auto" onclick="resetForm()">Enviar nova resposta</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// ⚙️  CONFIGURAÇÃO — edite só aqui
+// ════════════════════════════════════════════
+// 1) Crie uma conta gratuita em https://formspree.io
+// 2) Crie um novo formulário e copie o ID (ex: "xwkgpqzr")
+// 3) Cole abaixo no lugar de "SEU_ID_FORMSPREE"
+const FORMSPREE_ID = "SEU_ID_FORMSPREE";
+// ════════════════════════════════════════════
+
+const ROWS = 6;
+const tbody = document.getElementById('tableBody');
+
+for(let i=1;i<=ROWS;i++){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${i}</td><td>50</td><td>100</td>
+    <td><input type="number" id="t1i_${i}" placeholder="—" oninput="calcRow(${i})" step="0.1"></td>
+    <td><input type="number" id="t2i_${i}" placeholder="—" oninput="calcRow(${i})" step="0.1"></td>
+    <td><input type="number" id="tf_${i}"  placeholder="—" oninput="calcRow(${i})" step="0.1"></td>
+    <td class="ccal-cell" id="ccal_${i}">—</td>`;
+  tbody.appendChild(tr);
+}
+
+function calcRow(i){
+  const m1=50, m2=100;
+  const t1i=parseFloat(document.getElementById(`t1i_${i}`).value);
+  const t2i=parseFloat(document.getElementById(`t2i_${i}`).value);
+  const tf =parseFloat(document.getElementById(`tf_${i}`).value);
+  const el =document.getElementById(`ccal_${i}`);
+  if([t1i,t2i,tf].some(isNaN)){el.textContent='—';calcMean();return;}
+  const denom=t2i-tf;
+  if(denom===0){el.textContent='∞';calcMean();return;}
+  const ccal=(m1*(tf-t1i)-m2*(t2i-tf))/denom;
+  el.textContent=ccal.toFixed(3);
+  el.style.color=ccal>0?'var(--green)':'var(--red)';
+  calcMean(); updateProgress();
+}
+
+function calcMean(){
+  const vals=[];
+  for(let i=1;i<=ROWS;i++){
+    const v=parseFloat(document.getElementById(`ccal_${i}`).textContent);
+    if(!isNaN(v)) vals.push(v);
+  }
+  const meanEl=document.getElementById('meanCcal');
+  const panel =document.getElementById('summaryPanel');
+  if(vals.length===0){meanEl.textContent='—';panel.style.display='none';return;}
+  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+  meanEl.textContent=mean.toFixed(3)+' cal/°C';
+  document.getElementById('sumCcal').textContent  =mean.toFixed(2)+' cal/°C';
+  document.getElementById('sumEqAgua').textContent=mean.toFixed(2)+' g';
+  panel.style.display=vals.length>=3?'block':'none';
+}
+
+function updateProgress(){
+  const fields=['nome','turma','q_previa','q1','q2','q3','q4'];
+  let filled=fields.filter(id=>document.getElementById(id).value.trim()).length;
+  let tableRows=0;
+  for(let i=1;i<=ROWS;i++){
+    if(document.getElementById(`t1i_${i}`).value &&
+       document.getElementById(`t2i_${i}`).value &&
+       document.getElementById(`tf_${i}`).value) tableRows++;
+  }
+  const pct=Math.round(((filled+tableRows)/(fields.length+ROWS))*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=pct+'% concluído';
+}
+
+// Build tabela rows as plain text for email
+function buildTableText(){
+  let lines=['Ensaio | m1(g) | m2(g) | T1i(°C) | T2i(°C) | Tf(°C) | Ccal(cal/°C)'];
+  for(let i=1;i<=ROWS;i++){
+    lines.push([
+      i, 50, 100,
+      document.getElementById(`t1i_${i}`).value||'—',
+      document.getElementById(`t2i_${i}`).value||'—',
+      document.getElementById(`tf_${i}`).value||'—',
+      document.getElementById(`ccal_${i}`).textContent
+    ].join(' | '));
+  }
+  lines.push('Média Ccal: '+document.getElementById('meanCcal').textContent);
+  return lines.join('\n');
+}
+
+async function submitForm(){
+  const nome=document.getElementById('nome').value.trim();
+  if(!nome){alert('Por favor, informe seu nome antes de enviar.');document.getElementById('nome').focus();return;}
+
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Enviando…';
+
+  const payload={
+    _subject: `[Calorimetria] Resposta de ${nome} — ${document.getElementById('turma').value}`,
+    nome,
+    turma: document.getElementById('turma').value,
+    timestamp: new Date().toLocaleString('pt-BR'),
+    questao_previa: document.getElementById('q_previa').value,
+    tabela_dados: buildTableText(),
+    q1_ccal_medio: document.getElementById('q1').value,
+    q2_equivalente_agua: document.getElementById('q2').value,
+    q3_sugestoes: document.getElementById('q3').value,
+    q4_resposta_previa: document.getElementById('q4').value,
+  };
+
+  // If Formspree not configured, just simulate success
+  if(FORMSPREE_ID === 'SEU_ID_FORMSPREE'){
+    console.warn('⚠️ Formspree ID não configurado. Dados locais:', payload);
+    // Save to localStorage as fallback
+    const saved = JSON.parse(localStorage.getItem('respostas_calorimetria')||'[]');
+    saved.push(payload);
+    localStorage.setItem('respostas_calorimetria', JSON.stringify(saved));
+    showSuccess(nome);
+    return;
+  }
+
+  try {
+    const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(res.ok){
+      showSuccess(nome);
+    } else {
+      const err=await res.json();
+      alert('Erro ao enviar: '+(err.error||res.status)+'. Tente novamente.');
+      btn.disabled=false; btn.innerHTML='✅ Enviar Respostas';
+    }
+  } catch(e){
+    alert('Sem conexão com a internet. Verifique e tente novamente.');
+    btn.disabled=false; btn.innerHTML='✅ Enviar Respostas';
+  }
+}
+
+function showSuccess(nome){
+  document.getElementById('main-form').style.display='none';
+  document.getElementById('success-screen').style.display='block';
+  document.getElementById('success-name').textContent=nome;
+  document.getElementById('progressFill').style.width='100%';
+  document.getElementById('progressLabel').textContent='100% concluído ✓';
+}
+
+function resetForm(){
+  document.getElementById('main-form').style.display='block';
+  document.getElementById('success-screen').style.display='none';
+  document.getElementById('main-form').reset();
+  for(let i=1;i<=ROWS;i++) document.getElementById(`ccal_${i}`).textContent='—';
+  document.getElementById('meanCcal').textContent='—';
+  document.getElementById('summaryPanel').style.display='none';
+  document.getElementById('submitBtn').disabled=false;
+  document.getElementById('submitBtn').innerHTML='✅ Enviar Respostas';
+  updateProgress();
+}
+
+updateProgress();
+</script>
+</body>
+</html>
